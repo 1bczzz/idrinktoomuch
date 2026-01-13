@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥤手搖成癮患者🥤</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="🥤手搖成癮患者🥤">
+    
+    <link rel="icon" type="image/png" href="https://gemini.google.com/share/b28e74a89f57">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.cdnfonts.com/css/beatstreet" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@900&display=swap');
+
+        /* 設定字體優先級，確保 Glow Sans SC Wide Heavy 為首選 */
+        :root {
+            --font-main: "Glow Sans SC Wide Heavy", "Glow Sans SC", "未來瑩黑", "PingFang TC", "Heiti TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+            --font-display: 'Beatstreet', sans-serif;
+            --morandi-blue: #91a3b0;
+            --morandi-green: #a7b49e;
+            --morandi-brown: #a68d85;
+            --morandi-cream: #e5ddcf;
+            --color-drink1: #b4a7d6; 
+            --color-drink2: #8da1b9; 
+            --grid-color: rgba(200, 200, 200, 0.2);
+        }
+
+        body {
+            font-family: var(--font-main);
+            font-weight: 900; /* 強制使用極粗體 */
+            color: #4a4a4a;
+            -webkit-font-smoothing: antialiased;
+            background-color: #f9f9f9;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+
+        /* 全域中文文字強制套用極粗效果 */
+        button, input, p, span, h1, h2, h3, div { 
+            font-weight: 900 !important; 
+        }
+
+        .font-beatstreet {
+            font-family: var(--font-display);
+            font-weight: normal !important;
+            letter-spacing: 0.05em;
+        }
+
+        .font-en-display {
+            font-family: var(--font-display);
+            font-weight: normal !important;
+            letter-spacing: 0.05em;
+        }
+
+        .font-num { 
+            font-family: var(--font-display), var(--font-main); 
+            font-weight: 900 !important; 
+        }
+
+        .main-container {
+            background-color: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(2px);
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        .calendar-grid { 
+            display: grid; 
+            grid-template-columns: repeat(7, 1fr); 
+            gap: 4px; 
+        }
+
+        .calendar-day {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(224, 224, 224, 0.5);
+            position: relative;
+            overflow: hidden;
+            font-size: 14px;
+        }
+
+        .calendar-day:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); background-color: #ffffff; }
+        .calendar-day.has-data { background-color: rgba(255, 255, 255, 1); border-color: #d1d1d1; }
+
+        .drink-icons-container {
+            position: absolute; 
+            bottom: 4px; 
+            left: 0; 
+            right: 0;
+            display: flex; 
+            justify-content: center; 
+            gap: 2px;
+            pointer-events: none;
+        }
+
+        .hand-drawn-icon { 
+            width: 14px; 
+            height: 18px; 
+            flex-shrink: 0; 
+        }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); z-index: 100;
+        }
+
+        .opt-btn { 
+            background-color: #ededed; 
+            color: #8c8c8c; 
+            transition: all 0.2s; 
+            border-radius: 8px; 
+            font-size: 13px;
+        }
+        .opt-btn.selected-1 { background-color: var(--color-drink1); color: white; }
+        .opt-btn.selected-2 { background-color: var(--color-drink2); color: white; }
+
+        .stat-card { border-radius: 1.5rem; border: 1px solid rgba(255, 255, 255, 0.3); }
+        .card-1 { background-color: var(--morandi-blue); color: #ffffff; }
+        .card-2 { background-color: var(--morandi-green); color: #ffffff; }
+        .card-3 { background-color: var(--morandi-brown); color: #ffffff; }
+        .card-4 { background-color: var(--morandi-cream); color: #5a5148; }
+
+        .hidden-form { display: none; }
+
+        #alertBox {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff7675;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(255, 118, 117, 0.4);
+            z-index: 1000;
+            font-size: 14px;
+            letter-spacing: 0.1em;
+            animation: fadeInOut 2.5s ease-in-out forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; top: 0px; }
+            15% { opacity: 1; top: 20px; }
+            85% { opacity: 1; top: 20px; }
+            100% { opacity: 0; top: 0px; }
+        }
+
+        .price-input-wrapper {
+            background-color: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            padding: 10px 18px;
+            transition: border-color 0.2s;
+        }
+        .price-input-wrapper:focus-within {
+            border-color: #4a4a4a;
+        }
+
+        .drink-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 20px;
+            padding: 8px 24px;
+            font-size: 14px;
+            border-radius: 99px;
+            color: white;
+            letter-spacing: 0.1em;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .badge-1 { background-color: var(--color-drink1); }
+        .badge-2 { background-color: var(--color-drink2); }
+
+        .export-btn {
+            background: rgba(74, 74, 74, 0.08);
+            color: #4a4a4a;
+            border: 2px dashed #4a4a4a;
+            transition: all 0.3s;
+        }
+        .export-btn:hover {
+            background: #4a4a4a;
+            color: white;
+        }
+
+        input::placeholder {
+            color: #ccc;
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="alertBox">尚未填寫完畢 🥤</div>
+
+    <div class="max-w-4xl mx-auto space-y-6 main-container">
+        <header class="bg-[#d5d5d5]/80 p-7 rounded-[2.5rem] text-center shadow-sm border border-white/50">
+            <div class="flex items-center justify-center gap-2">
+                <h1 class="text-2xl text-[#4a4a4a] tracking-[0.3em]">手搖成癮患者</h1>
+                <span class="text-3xl">🥤</span>
+            </div>
+            <p class="text-[#7a7a7a] mt-2 font-num tracking-[0.4em] uppercase text-[10px] opacity-80">2026 Drink Log / Heavy Edition</p>
+        </header>
+
+        <!-- Stats -->
+        <div class="space-y-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="stat-card card-1 p-5 flex flex-col justify-between min-h-[110px]">
+                    <div>
+                        <span class="text-[9px] font-en-display opacity-80 uppercase block tracking-tighter">Total Spending</span>
+                        <p class="text-xs tracking-widest">本月總額</p>
+                    </div>
+                    <p class="text-2xl font-beatstreet mt-1">$ <span id="monthlyTotal">0</span></p>
+                </div>
+                <div class="stat-card card-2 p-5 flex flex-col justify-between min-h-[110px]">
+                    <div>
+                        <span class="text-[9px] font-en-display opacity-80 uppercase block tracking-tighter">Total Cups</span>
+                        <p class="text-xs tracking-widest">總杯數</p>
+                    </div>
+                    <p class="mt-1">
+                        <span id="totalDrinks" class="text-2xl font-beatstreet">0</span> 
+                        <small class="text-xs tracking-widest ml-1 opacity-80">杯</small>
+                    </p>
+                </div>
+                <div class="stat-card card-3 p-5 flex flex-col justify-between min-h-[110px]">
+                    <div>
+                        <span class="text-[9px] font-en-display opacity-80 uppercase block tracking-tighter">Favorite Shop</span>
+                        <p class="text-xs tracking-widest">最愛店家</p>
+                    </div>
+                    <p id="topShop" class="text-sm mt-1 truncate">尚未紀錄</p>
+                </div>
+                <div class="stat-card card-4 p-5 flex flex-col justify-between min-h-[110px]">
+                    <div>
+                        <span class="text-[9px] font-en-display opacity-80 uppercase block tracking-tighter">Favorite Drink</span>
+                        <p class="text-xs tracking-widest">最愛飲品</p>
+                    </div>
+                    <p id="topItem" class="text-sm mt-1 truncate">尚未紀錄</p>
+                </div>
+            </div>
+            
+            <button onclick="exportToExcel()" class="export-btn w-full py-4 rounded-2xl text-[11px] tracking-[0.4em] uppercase flex items-center justify-center gap-3">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                匯出本月紀錄 (EXCEL)
+            </button>
+        </div>
+
+        <!-- Calendar -->
+        <div class="bg-white/70 backdrop-blur-sm rounded-[2.5rem] p-7 shadow-sm border border-white/60">
+            <div class="flex items-center justify-between mb-8">
+                <button onclick="changeMonth(-1)" class="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm hover:bg-[#efefef] text-[#a6a6a6] transition">❮</button>
+                <h2 id="currentMonthYear" class="text-2xl font-num text-[#4a4a4a]">2026/01</h2>
+                <button onclick="changeMonth(1)" class="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm hover:bg-[#efefef] text-[#a6a6a6] transition">❯</button>
+            </div>
+
+            <div class="grid grid-cols-7 text-center text-[11px] text-[#b0b0b0] mb-5 tracking-[0.2em] uppercase">
+                <div>週日</div><div>週一</div><div>週二</div><div>週三</div><div>週四</div><div>週五</div><div>週六</div>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </div>
+    </div>
+
+    <!-- Modal 彈窗 -->
+    <div id="editModal" class="modal items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] w-full max-w-xl max-h-[92vh] overflow-y-auto p-7 md:p-10 shadow-2xl">
+            <div class="flex justify-between items-center mb-8">
+                <h3 id="modalDateTitle" class="text-2xl font-num text-[#4a4a4a]">2026/01/01</h3>
+                <button onclick="closeModal()" class="w-10 h-10 bg-[#f2f2f2] rounded-full flex items-center justify-center text-[#b0b0b0] hover:text-black transition">✕</button>
+            </div>
+
+            <div id="drinkFormsContainer" class="space-y-10">
+                
+                <!-- Drink 01 -->
+                <div class="p-7 rounded-[2rem] bg-[#f5f4fa] border-2 border-[#b4a7d6]/20">
+                    <span class="drink-badge badge-1 font-en-display">Drink 01</span>
+                    
+                    <div class="grid grid-cols-2 gap-5 mb-5">
+                        <div class="space-y-2">
+                            <p class="text-[11px] text-[#8c8c8c] uppercase ml-1 tracking-widest">Shop 店家</p>
+                            <input type="text" id="shop-1" placeholder="店家名稱" class="w-full p-4 text-sm border-2 border-[#e0e0e0] rounded-xl outline-none bg-white">
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-[11px] text-[#8c8c8c] uppercase ml-1 tracking-widest">Name 品項</p>
+                            <input type="text" id="item-1" placeholder="飲品名稱" class="w-full p-4 text-sm border-2 border-[#e0e0e0] rounded-xl outline-none bg-white">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 mb-7">
+                        <p class="text-[11px] text-[#8c8c8c] uppercase ml-1 tracking-widest">Toppings 加料</p>
+                        <input type="text" id="topping-1" placeholder="珍珠、椰果..." class="w-full p-4 text-sm border-2 border-[#e0e0e0] rounded-xl bg-white">
+                    </div>
+                    
+                    <div class="mb-7">
+                        <p class="text-[11px] text-[#8c8c8c] mb-3 uppercase tracking-[0.2em]">冰塊 Ice Level</p>
+                        <div class="grid grid-cols-3 gap-3" id="ice-1">
+                            <button onclick="selectOption('ice', 1, '正常')" class="opt-btn py-3">正常</button>
+                            <button onclick="selectOption('ice', 1, '少冰')" class="opt-btn py-3">少冰</button>
+                            <button onclick="selectOption('ice', 1, '微冰')" class="opt-btn py-3">微冰</button>
+                            <button onclick="selectOption('ice', 1, '去冰')" class="opt-btn py-3">去冰</button>
+                            <button onclick="selectOption('ice', 1, '常溫')" class="opt-btn py-3">常溫</button>
+                            <button onclick="selectOption('ice', 1, '熱')" class="opt-btn py-3">熱</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-7">
+                        <p class="text-[11px] text-[#8c8c8c] mb-3 uppercase tracking-[0.2em]">甜度 Sugar Level</p>
+                        <div class="grid grid-cols-3 gap-3" id="sugar-1">
+                            <button onclick="selectOption('sugar', 1, '全糖')" class="opt-btn py-3">全糖</button>
+                            <button onclick="selectOption('sugar', 1, '少糖')" class="opt-btn py-3">少糖</button>
+                            <button onclick="selectOption('sugar', 1, '半糖')" class="opt-btn py-3">半糖</button>
+                            <button onclick="selectOption('sugar', 1, '微糖')" class="opt-btn py-3">微糖</button>
+                            <button onclick="selectOption('sugar', 1, '一分糖')" class="opt-btn py-3">一分糖</button>
+                            <button onclick="selectOption('sugar', 1, '無糖')" class="opt-btn py-3">無糖</button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <p class="text-[11px] text-[#8c8c8c] mb-3 uppercase tracking-[0.2em]">消費金額 Amount</p>
+                        <div class="price-input-wrapper">
+                            <span class="text-2xl text-[#b4a7d6] font-beatstreet mr-4">$</span>
+                            <input type="number" id="price-1" placeholder="0" class="w-full py-2 text-4xl font-beatstreet outline-none bg-transparent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二杯按鈕 -->
+                <div id="addDrinkBtnContainer" class="text-center">
+                    <button onclick="toggleDrink2(true)" class="w-full py-5 text-[11px] tracking-[0.3em] text-[#8da1b9] border-2 border-dashed border-[#8da1b9]/40 bg-[#8da1b9]/5 rounded-[2rem] transition hover:bg-[#8da1b9]/10">+ 新增第二杯紀錄</button>
+                </div>
+
+                <!-- Drink 02 -->
+                <div id="drink2Form" class="p-7 rounded-[2rem] bg-[#f4f7fa] border-2 border-[#8da1b9]/20 hidden-form">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="drink-badge badge-2 font-en-display">Drink 02</span>
+                        <button onclick="toggleDrink2(false)" class="text-[10px] text-red-400 tracking-widest hover:underline mb-4">移除此杯</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-5 mb-5">
+                        <div class="space-y-2">
+                            <p class="text-[11px] text-[#8c8c8c] uppercase ml-1 tracking-widest">Shop 店家</p>
+                            <input type="text" id="shop-2" placeholder="店家名稱" class="w-full p-4 text-sm border-2 border-[#e0e0e0] rounded-xl outline-none bg-white">
+                        </div>
+                        <div class="space-y-2">
+                            <p class="text-[11px] text-[#8c8c8c] uppercase ml-1 tracking-widest">Name 品項</p>
+                            <input type="text" id="item-2" placeholder="飲品名稱" class="w-full p-4 text-sm border-2 border-[#e0e0e0] rounded-xl outline-none bg-white">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 mb-7">
+                        <p class="text-[11px] text-[#8c8c8c] uppercase ml-1 tracking-widest">Toppings 加料</p>
+                        <input type="text" id="topping-2" placeholder="珍珠、椰果..." class="w-full p-4 text-sm border-2 border-[#e0e0e0] rounded-xl bg-white">
+                    </div>
+
+                    <div class="mb-7">
+                        <p class="text-[11px] text-[#8c8c8c] mb-3 uppercase tracking-[0.2em]">冰塊 Ice Level</p>
+                        <div class="grid grid-cols-3 gap-3" id="ice-2">
+                            <button onclick="selectOption('ice', 2, '正常')" class="opt-btn py-3">正常</button>
+                            <button onclick="selectOption('ice', 2, '少冰')" class="opt-btn py-3">少冰</button>
+                            <button onclick="selectOption('ice', 2, '微冰')" class="opt-btn py-3">微冰</button>
+                            <button onclick="selectOption('ice', 2, '去冰')" class="opt-btn py-3">去冰</button>
+                            <button onclick="selectOption('ice', 2, '常溫')" class="opt-btn py-3">常溫</button>
+                            <button onclick="selectOption('ice', 2, '熱')" class="opt-btn py-3">熱</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-7">
+                        <p class="text-[11px] text-[#8c8c8c] mb-3 uppercase tracking-[0.2em]">甜度 Sugar Level</p>
+                        <div class="grid grid-cols-3 gap-3" id="sugar-2">
+                            <button onclick="selectOption('sugar', 2, '全糖')" class="opt-btn py-3">全糖</button>
+                            <button onclick="selectOption('sugar', 2, '少糖')" class="opt-btn py-3">少糖</button>
+                            <button onclick="selectOption('sugar', 2, '半糖')" class="opt-btn py-3">半糖</button>
+                            <button onclick="selectOption('sugar', 2, '微糖')" class="opt-btn py-3">微糖</button>
+                            <button onclick="selectOption('sugar', 2, '一分糖')" class="opt-btn py-3">一分糖</button>
+                            <button onclick="selectOption('sugar', 2, '無糖')" class="opt-btn py-3">無糖</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-[11px] text-[#8c8c8c] mb-3 uppercase tracking-[0.2em]">消費金額 Amount</p>
+                        <div class="price-input-wrapper">
+                            <span class="text-2xl text-[#8da1b9] font-beatstreet mr-4">$</span>
+                            <input type="number" id="price-2" placeholder="0" class="w-full py-2 text-4xl font-beatstreet outline-none bg-transparent">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 flex gap-4">
+                <button onclick="saveRecord()" class="flex-1 bg-[#4a4a4a] text-white py-5 rounded-2xl shadow-xl tracking-[0.3em] transition hover:bg-black">儲存紀錄</button>
+                <button onclick="closeModal()" class="px-8 bg-[#efefef] text-[#a6a6a6] py-5 rounded-2xl tracking-[0.3em] transition hover:bg-gray-200">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentYear = 2026;
+        let currentMonth = 0; 
+        let selectedDateKey = "";
+        let drinkData = JSON.parse(localStorage.getItem('drink_tracker_2026_morandi_v2')) || {};
+        let currentSelections = { 1: { ice: "", sugar: "" }, 2: { ice: "", sugar: "" } };
+
+        const DRAWN_DRINK_SVG = (color) => `
+            <svg class="hand-drawn-icon" viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16 2 L17 8" stroke="${color}" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M5.5 8.5 C 5.5 7, 18.5 7, 18.5 8.5 C 18.5 10, 5.5 10, 5.5 8.5" stroke="${color}" stroke-width="2" fill="white" />
+                <path d="M6 9 L8 28 C 8 30, 16 30, 16 28 L18 9" stroke="${color}" stroke-width="2" fill="white" />
+                <circle cx="10" cy="22" r="1.5" fill="${color}" />
+                <circle cx="14" cy="24" r="1.5" fill="${color}" />
+                <circle cx="11" cy="26" r="1.5" fill="${color}" />
+            </svg>
+        `;
+
+        function init() { renderCalendar(); updateStats(); }
+
+        function showAlert() {
+            const box = document.getElementById('alertBox');
+            box.style.display = 'block';
+            setTimeout(() => { box.style.display = 'none'; }, 2500);
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const title = document.getElementById('currentMonthYear');
+            grid.innerHTML = "";
+            title.innerText = `${currentYear}/${String(currentMonth + 1).padStart(2, '0')}`;
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayEl = document.createElement('div');
+                dayEl.className = "calendar-day font-num";
+                const drinks = drinkData[dateKey]?.drinks || [];
+                if (drinks.length > 0) dayEl.classList.add('has-data');
+                let iconsHtml = "";
+                drinks.forEach((_, idx) => { 
+                    iconsHtml += DRAWN_DRINK_SVG(idx === 0 ? '#b4a7d6' : '#8da1b9'); 
+                });
+                dayEl.innerHTML = `
+                    <span class="relative z-10">${d}</span>
+                    <div class="drink-icons-container">${iconsHtml}</div>
+                `;
+                dayEl.onclick = () => openModal(dateKey);
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function changeMonth(step) {
+            currentMonth += step;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            renderCalendar(); updateStats();
+        }
+
+        function toggleDrink2(show) {
+            document.getElementById('drink2Form').style.display = show ? 'block' : 'none';
+            document.getElementById('addDrinkBtnContainer').style.display = show ? 'none' : 'block';
+        }
+
+        function openModal(dateKey) {
+            selectedDateKey = dateKey;
+            document.getElementById('modalDateTitle').innerText = dateKey.replace(/-/g, '/');
+            document.getElementById('editModal').style.display = 'flex';
+            const record = drinkData[dateKey] || { drinks: [] };
+            toggleDrink2(record.drinks.length >= 2);
+            for (let i = 1; i <= 2; i++) {
+                const d = record.drinks[i-1] || { shop: "", item: "", topping: "", ice: "", sugar: "", price: "" };
+                document.getElementById(`shop-${i}`).value = d.shop;
+                document.getElementById(`item-${i}`).value = d.item;
+                document.getElementById(`topping-${i}`).value = d.topping || "";
+                document.getElementById(`price-${i}`).value = d.price === 0 || d.price === "" ? "" : d.price;
+                currentSelections[i].ice = d.ice; currentSelections[i].sugar = d.sugar;
+                updateButtonStyles(i);
+            }
+        }
+
+        function selectOption(type, drinkIndex, val) { 
+            currentSelections[drinkIndex][type] = val; 
+            updateButtonStyles(drinkIndex); 
+        }
+
+        function updateButtonStyles(drinkIndex) {
+            const types = ['ice', 'sugar'];
+            const colorClass = drinkIndex === 1 ? 'selected-1' : 'selected-2';
+            types.forEach(type => {
+                const container = document.getElementById(`${type}-${drinkIndex}`);
+                if(!container) return;
+                const btns = container.querySelectorAll('button');
+                btns.forEach(btn => {
+                    const isSelected = btn.innerText === currentSelections[drinkIndex][type];
+                    btn.classList.toggle(colorClass, isSelected);
+                    btn.classList.toggle('text-white', isSelected);
+                });
+            });
+        }
+
+        function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+
+        function saveRecord() {
+            const drinks = [];
+            let isValid = true;
+            for (let i = 1; i <= 2; i++) {
+                const isDrink2Visible = document.getElementById('drink2Form').style.display === 'block';
+                if (i === 2 && !isDrink2Visible) continue;
+                const shop = document.getElementById(`shop-${i}`).value.trim();
+                const item = document.getElementById(`item-${i}`).value.trim();
+                const price = document.getElementById(`price-${i}`).value;
+                const ice = currentSelections[i].ice;
+                const sugar = currentSelections[i].sugar;
+                if (!shop || !item || !price || !ice || !sugar) {
+                    isValid = false;
+                    break;
+                }
+                drinks.push({
+                    shop, item, 
+                    topping: document.getElementById(`topping-${i}`).value,
+                    price: parseFloat(price) || 0,
+                    ice, sugar
+                });
+            }
+            if (!isValid) {
+                showAlert();
+                return;
+            }
+            if (drinks.length > 0) drinkData[selectedDateKey] = { drinks };
+            else delete drinkData[selectedDateKey];
+            localStorage.setItem('drink_tracker_2026_morandi_v2', JSON.stringify(drinkData));
+            closeModal(); renderCalendar(); updateStats();
+        }
+
+        function updateStats() {
+            let totalDrinks = 0, monthMoney = 0;
+            let shopCounts = {}, itemCounts = {};
+            const currentPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            Object.entries(drinkData).forEach(([date, day]) => {
+                const isCurrentMonth = date.startsWith(currentPrefix);
+                day.drinks.forEach(d => {
+                    totalDrinks++;
+                    if (isCurrentMonth) monthMoney += (d.price || 0);
+                    if (d.shop) shopCounts[d.shop] = (shopCounts[d.shop] || 0) + 1;
+                    if (d.item) itemCounts[d.item] = (itemCounts[d.item] || 0) + 1;
+                });
+            });
+            document.getElementById('totalDrinks').innerText = totalDrinks;
+            document.getElementById('monthlyTotal').innerText = monthMoney.toLocaleString();
+            document.getElementById('topShop').innerText = Object.entries(shopCounts).sort((a,b) => b[1] - a[1])[0]?.[0] || "尚未紀錄";
+            document.getElementById('topItem').innerText = Object.entries(itemCounts).sort((a,b) => b[1] - a[1])[0]?.[0] || "尚未紀錄";
+        }
+
+        function exportToExcel() {
+            const currentPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+            const monthRecords = Object.entries(drinkData)
+                .filter(([date]) => date.startsWith(currentPrefix))
+                .sort((a, b) => a[0].localeCompare(b[0]));
+
+            if (monthRecords.length === 0) {
+                alert("本月尚無紀錄可匯出 🥤");
+                return;
+            }
+
+            let csvContent = "\ufeff日期,店家,品項,加料,冰塊,甜度,金額\n";
+            monthRecords.forEach(([date, day]) => {
+                day.drinks.forEach(d => {
+                    const row = [
+                        date,
+                        d.shop || "",
+                        d.item || "",
+                        d.topping || "無",
+                        d.ice || "",
+                        d.sugar || "",
+                        d.price || 0
+                    ].map(val => `"${val}"`).join(",");
+                    csvContent += row + "\n";
+                });
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            const fileName = `手搖紀錄_${currentYear}_${currentMonth + 1}.csv`;
+            link.setAttribute("href", url);
+            link.setAttribute("download", fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
